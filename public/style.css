@@ -1,0 +1,388 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #fff;
+  background: #070a10;
+  --qr-size: 300px;
+  --racer-row-height: 10px;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  background: radial-gradient(circle at 50% 15%, #182235 0, #090c13 45%, #040507 100%);
+  overflow-x: hidden;
+}
+body { position: relative; }
+button { font: inherit; }
+
+.screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(14px, 2vw, 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+.brand {
+  font-size: clamp(38px, 6vw, 86px);
+  font-weight: 1000;
+  letter-spacing: .08em;
+  line-height: .95;
+  text-align: center;
+  text-shadow: 0 0 22px rgba(210, 232, 255, .16);
+}
+.brand-sub {
+  margin-top: 8px;
+  color: #c3d3e7;
+  font-size: clamp(12px, 1.35vw, 20px);
+  font-weight: 800;
+  letter-spacing: .22em;
+  text-align: center;
+}
+.holiday-caption {
+  margin-top: 8px;
+  color: #e8c979;
+  font-size: clamp(10px, 1vw, 15px);
+  font-weight: 900;
+  letter-spacing: .24em;
+  text-shadow: 0 0 12px rgba(232, 201, 121, .25);
+}
+
+/* Lightweight holiday trim: a static garland and bulbs, no heavy visual effects. */
+.holiday-lights {
+  position: fixed;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 27px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  pointer-events: none;
+  border-top: 2px solid rgba(205, 215, 229, .28);
+  border-radius: 0 0 50% 50%;
+  opacity: .95;
+}
+.holiday-lights::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18px;
+  border-bottom: 1px solid rgba(215, 220, 230, .22);
+  border-radius: 0 0 50% 50%;
+}
+.holiday-lights i {
+  position: relative;
+  z-index: 1;
+  width: 7px;
+  height: 10px;
+  margin-top: 9px;
+  border-radius: 3px 3px 5px 5px;
+  background: #d84f52;
+  box-shadow: 0 0 8px rgba(216, 79, 82, .7);
+}
+.holiday-lights i:nth-child(3n) { background: #e7c45e; box-shadow: 0 0 8px rgba(231, 196, 94, .7); }
+.holiday-lights i:nth-child(3n + 1) { background: #5fc58a; box-shadow: 0 0 8px rgba(95, 197, 138, .7); }
+.holiday-lights i:nth-child(4n) { background: #73b7e9; box-shadow: 0 0 8px rgba(115, 183, 233, .7); }
+.holiday-side {
+  position: fixed;
+  z-index: 0;
+  bottom: 14px;
+  font-size: clamp(42px, 7vw, 92px);
+  line-height: 1;
+  opacity: .22;
+  pointer-events: none;
+  filter: drop-shadow(0 0 14px rgba(215, 190, 110, .2));
+}
+.holiday-side-left { left: 12px; }
+.holiday-side-right { right: 12px; }
+
+.qr-wrap {
+  width: min(var(--qr-size), 78vw, 50vh);
+  aspect-ratio: 1 / 1;
+  margin: 12px 0 8px;
+  padding: 8px;
+  background: #fff;
+  border: 3px solid #e7c96f;
+  border-radius: 15px;
+  box-shadow: 0 0 0 4px rgba(231, 201, 111, .12), 0 0 26px rgba(231, 201, 111, .18);
+  flex: 0 0 auto;
+}
+.qr-wrap img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.qr-size-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  color: #d8e1ed;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+.qr-size-controls label { margin-right: 4px; }
+.qr-size-controls button {
+  width: 29px;
+  height: 27px;
+  border: 1px solid rgba(231, 201, 111, .55);
+  border-radius: 7px;
+  background: rgba(17, 25, 37, .9);
+  color: #f2d98d;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+.qr-size-controls input { width: clamp(100px, 18vw, 210px); accent-color: #d9b85e; cursor: pointer; }
+.qr-size-controls output { min-width: 49px; color: #f3d98b; font-variant-numeric: tabular-nums; }
+.room-label {
+  font-size: clamp(14px, 1.4vw, 20px);
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-align: center;
+}
+.room-label strong { font-size: 1.2em; color: #f3d98b; }
+.players {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 12px;
+  width: min(1600px, 96vw);
+  max-height: 30vh;
+  overflow: auto;
+  margin: 8px 0;
+  padding: 2px;
+}
+.player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  min-height: 20px;
+  padding: 1px 7px;
+  background: rgba(20, 27, 41, .68);
+  border: 1px solid rgba(231, 201, 111, .08);
+  border-radius: 4px;
+  font-size: clamp(10px, .8vw, 13px);
+}
+.player-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-row span { font-size: 9px; font-weight: 900; white-space: nowrap; color: #7d8aa0; }
+.player-row .ready { color: #8ee6a5; }
+.empty { color: #8e9bb0; font-weight: 900; text-align: center; padding: 10px; }
+.main-btn {
+  border: 1px solid rgba(239, 214, 139, .65);
+  border-radius: 12px;
+  padding: 12px 34px;
+  background: linear-gradient(135deg, #f5e4ae, #d5b65e);
+  color: #14120b;
+  font-size: clamp(16px, 1.8vw, 22px);
+  font-weight: 1000;
+  cursor: pointer;
+  box-shadow: 0 5px 20px rgba(213, 182, 94, .18);
+}
+.main-btn:disabled { opacity: .3; cursor: not-allowed; }
+.fullscreen-btn {
+  position: fixed;
+  z-index: 1000;
+  top: 10px;
+  right: 10px;
+  border: 1px solid #7a6b42;
+  background: rgba(9, 12, 18, .86);
+  color: #f4dda0;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.watermark {
+  position: fixed;
+  z-index: 999;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(11px, 1vw, 16px);
+  font-weight: 900;
+  letter-spacing: .05em;
+  color: #fff;
+  text-shadow: 0 2px 8px #000;
+  white-space: nowrap;
+}
+.host-login {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 8px;
+}
+.host-login label { font-weight: 900; }
+.pin-input {
+  width: 145px;
+  padding: 11px;
+  border: 1px solid #8b7947;
+  border-radius: 10px;
+  background: #0c1119;
+  color: #fff;
+  font-size: 17px;
+  text-align: center;
+  letter-spacing: .18em;
+}
+.host-message { width: 100%; text-align: center; color: #ff9999; font-weight: 800; min-height: 18px; }
+
+/* One full-width lane per guest. Height compresses to fit about 100 rows at once. */
+.race-screen {
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 42px 12px 20px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+.race-header { position: relative; z-index: 2; flex: 0 0 auto; text-align: center; }
+.race-title {
+  font-size: clamp(23px, 2.8vw, 38px);
+  font-weight: 1000;
+  letter-spacing: .12em;
+  line-height: 1;
+  text-align: center;
+}
+.title-star { color: #e7c96f; }
+.race-info {
+  font-size: clamp(8px, .85vw, 12px);
+  color: #d4dbea;
+  font-weight: 900;
+  letter-spacing: .09em;
+  margin: 4px 0 9px;
+  text-align: center;
+}
+.track-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-content: start;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.racer {
+  position: relative;
+  width: 100%;
+  height: var(--racer-row-height, 10px);
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, .055);
+  overflow: hidden;
+}
+.racer-label {
+  position: relative;
+  z-index: 2;
+  display: block;
+  flex: 0 0 clamp(78px, 10vw, 142px);
+  max-width: 30vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 4px 0 2px;
+  background: rgba(7, 10, 16, .86);
+  color: #f0f3f8;
+  font-size: var(--racer-font-size, 8px);
+  line-height: 1;
+  font-weight: 800;
+}
+.racer-line {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 50%;
+  width: 100%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, rgba(38, 52, 72, .9), rgba(78, 91, 108, .7));
+  border-radius: 4px;
+  overflow: hidden;
+}
+.racer-line i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #d34b50, #e8c568, #72c895);
+  border-radius: 4px;
+  box-shadow: 0 0 5px rgba(232, 197, 104, .55);
+}
+.result-screen .brand { margin-bottom: 12px; }
+.winner-name {
+  font-size: clamp(38px, 8vw, 120px);
+  font-weight: 1000;
+  text-align: center;
+  margin: 18px 0 30px;
+  color: #f2d98b;
+  text-shadow: 0 0 26px rgba(242, 217, 139, .25);
+}
+
+.hidden { display: none !important; }
+.phone-body { min-height: 100dvh; }
+.phone-card {
+  width: min(520px, 92vw);
+  margin: auto;
+  background: rgba(18, 24, 36, .95);
+  border: 1px solid #59634c;
+  border-radius: 24px;
+  padding: 26px;
+  box-shadow: 0 0 28px rgba(40, 96, 68, .12);
+}
+.phone-brand { font-size: 42px !important; margin-bottom: 16px; }
+.room-pill { color: #aab5c6; font-weight: 900; margin-bottom: 20px; }
+.input {
+  width: 100%; padding: 16px; border-radius: 13px;
+  border: 1px solid #465268; background: #0c1119; color: #fff;
+  font-size: 19px; outline: none;
+}
+.join-btn {
+  width: 100%; margin-top: 12px; padding: 16px; border: 0;
+  border-radius: 13px; background: linear-gradient(135deg, #f5e4ae, #d5b65e);
+  color: #14120b; font-weight: 1000; font-size: 18px; cursor: pointer;
+}
+.join-btn:disabled { opacity: .5; }
+.error { color: #ff8e8e; font-weight: 800; min-height: 22px; margin-top: 10px; }
+.wait { font-size: 22px; font-weight: 1000; text-align: center; }
+.mic-instruction { text-align: center; color: #b9c4d5; font-weight: 700; line-height: 1.5; }
+.control { text-align: center; }
+.count { font-size: 28vw; font-weight: 1000; line-height: 1; }
+.micstatus { font-weight: 900; margin: 14px; }
+.micbar { height: 18px; background: #1d2635; border-radius: 99px; overflow: hidden; }
+.micbar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #fff, #aebbd0); transition: width .1s; }
+.scream { font-size: clamp(42px, 12vw, 100px); font-weight: 1000; letter-spacing: .08em; margin: 20px 0; }
+.phone-footer { margin-top: 22px; text-align: center; color: #fff; font-weight: 900; }
+
+@media (max-width: 700px) {
+  .players { grid-template-columns: 1fr; max-height: 32vh; }
+  .qr-size-controls { gap: 5px; }
+  .qr-size-controls label { width: 100%; text-align: center; }
+  .race-screen { padding-left: 6px; padding-right: 6px; }
+  .racer-label { flex-basis: 82px; }
+}
+@media (max-height: 650px) {
+  .race-screen { padding-top: 32px; padding-bottom: 8px; }
+  .race-info { margin-bottom: 4px; }
+}
+@media (max-width: 560px) {
+  .players { grid-template-columns: 1fr; }
+  .fullscreen-btn { font-size: 11px; }
+  .qr-size-controls input { width: min(42vw, 180px); }
+  .holiday-side { opacity: .12; }
+}
